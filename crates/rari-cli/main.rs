@@ -49,7 +49,7 @@ use rari_types::globals::{
 use rari_types::locale::{Locale, LocaleFilter};
 use rari_types::settings::Settings;
 use rari_utils::io::read_to_string;
-use self_update::cargo_crate_version;
+use self_update::{UpdateConfig, cargo_crate_version};
 use tabwriter::TabWriter;
 use tracing::level_filters::LevelFilter;
 use tracing::{Level, info};
@@ -1072,8 +1072,12 @@ fn update(version: Option<String>) -> Result<(), Error> {
         update_builder.auth_token(gh_token.as_str());
     }
     let target_release = if let Some(version) = version {
-        if let Some(release) = releases.iter().find(|release| release.version == version) {
-            update_builder.target_version_tag(&release.name);
+        if let Some(release) = releases
+            .all()
+            .iter()
+            .find(|release| release.version() == version)
+        {
+            update_builder.release_tag(release.name());
             Some(release)
         } else {
             return Err(anyhow!("No version {version}"));
@@ -1082,28 +1086,32 @@ fn update(version: Option<String>) -> Result<(), Error> {
         None
     };
     let update = update_builder.build()?;
-    let latest = update.get_latest_release().ok();
+    let latest_releases = update.get_latest_release().ok();
+    let latest = latest_releases
+        .as_ref()
+        .and_then(|releases| releases.latest());
 
     let target_version = match (&latest, &target_release) {
         (None, None) => return Err(anyhow!("No latest release, specify a version!")),
         (None, Some(target)) => {
-            info!("Updating rari to {}", target.version);
-            &target.version
+            info!("Updating rari to {}", target.version());
+            target.version()
         }
         (Some(latest), None) => {
-            info!("Updating rari to {} (latest)", latest.version);
-            &latest.version
+            info!("Updating rari to {} (latest)", latest.version());
+            latest.version()
         }
-        (Some(latest), Some(target)) if latest.version == target.version => {
-            info!("Updating rari to {} (latest)", latest.version);
-            &latest.version
+        (Some(latest), Some(target)) if latest.version() == target.version() => {
+            info!("Updating rari to {} (latest)", latest.version());
+            latest.version()
         }
         (Some(latest), Some(target)) => {
             info!(
                 "Updating rari to {} (latest {})",
-                target.version, latest.version
+                target.version(),
+                latest.version()
             );
-            &target.version
+            target.version()
         }
     };
 
