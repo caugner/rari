@@ -105,6 +105,19 @@ tree-sitter-mdn = "0.1"
 tree-sitter = "0.23"
 darling = "0.24"
 quote = "1"
+self_update = { version = "0.42", default-features = false, features = [
+  "rustls",
+  "compression-flate2",
+  "compression-zip-deflate",
+] }
+clap = { version = "4.5.1", features = ["derive", "env"] }
+clap-verbosity-flag = { version = "3", features = ["tracing"] }
+tabwriter = "1"
+axum = "0.8"
+tower-http = { version = "0.7", features = ["catch-panic", "fs"] }
+tower = "0.5"
+dotenvy = "0.15"
+mimalloc = "0.1"
 
 [features]
 default = []
@@ -129,21 +142,17 @@ schemars.workspace = true
 dialoguer.workspace = true
 tokio.workspace = true
 
-self_update = { version = "0.42", default-features = false, features = [
-  "rustls",
-  "compression-flate2",
-  "compression-zip-deflate",
-] }
-clap = { version = "4.5.1", features = ["derive", "env"] }
-clap-verbosity-flag = { version = "3", features = ["tracing"] }
-tabwriter = "1"
-axum = "0.8"
-tower-http = { version = "0.7", features = ["catch-panic", "fs"] }
-tower = "0.5"
-dotenvy = "0.15"
+self_update.workspace = true
+clap.workspace = true
+clap-verbosity-flag.workspace = true
+tabwriter.workspace = true
+axum.workspace = true
+tower-http.workspace = true
+tower.workspace = true
+dotenvy.workspace = true
 
 [target.'cfg(target_env = "musl")'.dependencies]
-mimalloc = "0.1"
+mimalloc.workspace = true
 
 [lints.clippy]
 print_stdout = "deny"
